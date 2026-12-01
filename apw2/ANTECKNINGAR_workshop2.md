@@ -18,7 +18,7 @@
 | `trading.ipynb` | Själva övningen med fyra `#todo`-delar som du skriver själv |
 | `evaluation.py` | Färdig utvärdering: `calc_key_figures` (Sharpe, adjusted Sharpe, holding, bias m.m.) och `plot_key_figures` (dashboard) |
 | `example_prices.csv` | Dagliga priser 2000–2023 för fem påhittade tillgångar: diamonds, butter, cars, cucumber, bananas |
-| `setup.sh`, `README_workshop.md` | Kursens installationsinstruktioner. **Du behöver inte köra `setup.sh`**: kursens `.venv` har redan alla paket (polars, pyarrow och jinja2 lades till) |
+| `setup.sh`, `README.md` | Kursens installationsinstruktioner. **Du behöver inte köra `setup.sh`**: kursens `.venv` har redan alla paket (polars, pyarrow och jinja2 lades till) |
 
 Kör notebooken med tolken `.venv` (Python 3.12). Jag har satt VS Code-inställningen `jupyter.notebookFileRoot` till `${fileDirname}`, så att `example_prices.csv` och `evaluation.py` hittas när notebooken körs.
 

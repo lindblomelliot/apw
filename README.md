@@ -1,60 +1,48 @@
-# apw – Advanced Python Workshops, LINC-STEM (HT 2026)
+# apw 🐍
 
-Fortsättningskurs i Python ("Advanced Python Workshops") som LINC-STEM ger.
-Canvas: https://canvas.education.lu.se/courses/44571
+Mina grejer från Advanced Python Workshops (LINC-STEM, hösten 2026). En mapp per workshop.
 
-## Om kursen
-- **Längd:** 5 veckor, 24 nov – 29 dec 2026. Kursen är gratis och öppen för alla LU-studenter.
-- **Format:** 4 interaktiva workshops på plats, läsmaterial och ett slutprojekt.
-- **Certifikat:** du får ett intyg som går att dela på LinkedIn om du gör klart slutprojektet.
-- **Lärare:** Elias Asp. Canvas listar Jens Forssbaeck som lärare.
-- **Språk:** engelska.
-- **Frågor:** ställs i kursens Discussions på Canvas.
-- **Tips från kursen:** gör alla övningar och använd ChatGPT som lärare, inte för att lösa allt åt dig.
+- `apw2/` – workshop 2: trading strategies ✅
+- `apw3/`, `apw4/` – kommer sen
 
-## Schema (preliminärt)
-Alla pass är tisdagar 18.00–20.00, med akademisk kvart, i **EC3:210** i Holger Crafoords Ekonomicentrum (LUSEM).
+## Workshop 2 – trading strategies
 
-| Datum | Ämne | Mapp |
+Vi fick priser för fem påhittade grejer (diamonds, butter, cars, cucumber och bananas
+lol) från 2000 till 2023 och skulle hitta på strategier för att tjäna pengar på dem.
+Grejen var att man väljer inställningar på 2000–2014 och sen kollar om det funkar på
+2015–2023, alltså data strategin aldrig sett. Annars fuskar man typ.
+
+### Vad jag gjorde
+
+**Mean reversion** – går nåt upp så satsar man på att det går ner igen. Funkade
+inte alls, nästan allt blev rött (sämst −1,37). Så den här datan studsar inte tillbaka.
+
+**Trend** – samma sak fast tvärtom, man hänger på rörelsen. Det här funkade! Med
+lookback 20–100 dagar blev det grönt både på train och test. Bästa: lookback 50,
+smooth 10 → 0,82 på train och 0,81 på test.
+
+**Pairs trading** – man tar två grejer som brukar röra sig ihop och tradar på
+skillnaden mellan dem. Funkade sådär. Bra på train men tappade mycket på test.
+
+Sen tog jag topp 5 inställningar för varje strategi istället för att bara köra på
+den bästa, och slog ihop trend och pairs.
+
+### Resultat (adjusted Sharpe, högre = bättre)
+
+| Strategi | Train | Test |
 |---|---|---|
-| tis 24 nov | Allmän info + Git/GitHub (apw1: skapa den här repon) | – |
-| tis 1 dec | Trading strategies | `apw2/` |
-| tis 8 dec | Machine Learning eller Monte Carlo + Risk | `apw3/` |
-| tis 15 dec | Machine Learning eller Monte Carlo + Risk? | `apw4/` |
-| t.o.m. 29 dec | Slutprojekt (för certifikat) | `slutprojekt/` |
+| Trend, bästa | 0,82 | 0,81 |
+| Trend, topp 5 | 0,79 | 0,83 |
+| Pairs, bästa | 0,58 | 0,34 |
+| Pairs, topp 5 | 0,82 | 0,41 |
+| Alla ihop | 0,92 | 0,80 |
 
-## Uppdatering 1 dec 2026
-- Workshop 2 (tis 1 dec) handlar om **trading strategies**, inte Machine Learning som det preliminära schemat sa. Materialet (`apw2.zip`) ligger i `apw2/`. Ordningen för de två sista passen är inte bekräftad än.
-- **Närvaro räknas** från och med workshop 2.
-- **Inlämning efter varje workshop.** För certifikatet ska du lämna in minst 2 av de 3 återstående workshopparna.
-- Uppgiften *Workshop 2 – GitHub repo link* ska in senast **tis 1 dec 23:59**. Länka till en **publik** GitHub-repo och skriv en kort sammanfattning av ditt arbete.
-- Mer finns i `apw2/ANTECKNINGAR_workshop2.md`.
+### Vad jag fattade
 
-## Status i Canvas (skannat 24 nov 2026)
-- Kursen har inga moduler, uppgifter, sidor eller meddelanden än. Materialet läggs troligen upp vartefter.
-- Det finns två diskussionstrådar:
-  - *Finding partners for the project*, för att hitta projektpartner.
-  - *Questions about the exercises or the course in general.*
-- Kursens flikar är Home, Assignments, People, Discussions, Grades, Canvas Survey och Notebook.
-
-## Python-miljö
-Kursmappen har en egen virtuell miljö i `.venv/` med Python 3.12. Paketen står i `requirements.txt`: numpy, pandas, matplotlib, scipy, scikit-learn, yfinance, jupyter, plus polars, pyarrow och jinja2 (de tre sista behövs för workshop 2).
-
-```bash
-cd ~/Desktop/python-continuation
-source .venv/bin/activate      # aktivera miljön (skriv `deactivate` för att lämna den)
-pip install -r requirements.txt  # om du behöver installera om paketen
-jupyter notebook                 # starta Jupyter
-```
-I VS Code väljer du tolken `.venv/bin/python` via *Python: Select Interpreter*.
-
-## Mappstruktur
-Samma upplägg som Elias zip-filer: en mapp per workshop.
-```
-apw/                 ← github.com/lindblomelliot/apw (lokalt: ~/Desktop/python-continuation)
-├── README.md
-├── requirements.txt
-├── apw2/            ← workshop 2: trading strategies
-├── apw3/, apw4/     ← kommande workshoppar
-└── slutprojekt/
-```
+- En enskild grön ruta kan vara ren tur. Pairs såg bra ut på train men föll ihop på
+  test. Trend höll för att det var en hel grön *platå*, inte bara en ruta.
+- Hade en bugg i pairs där `.cumsum()` hamnade på fel ställe. Pairs blev sämre när jag
+  fixade den, men nu stämmer det iaf 😅
+- Det spelar ingen roll om man tar `sum` eller `mean` på signalen (skalar bara om
+  positionerna). Däremot gör `sign`, att dela med volatiliteten och vilken signal man
+  väljer stor skillnad.
