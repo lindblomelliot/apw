@@ -19,7 +19,7 @@ Alla pass är tisdagar 18.00–20.00, med akademisk kvart, i **EC3:210** i Holge
 |---|---|---|
 | tis 24 nov | Allmän info + Git/GitHub (apw1: skapa den här repon) | – |
 | tis 1 dec | Trading strategies | `apw2/` |
-| tis 8 dec | Machine Learning eller Monte Carlo + Risk? | `apw3/` |
+| tis 8 dec | Machine Learning eller Monte Carlo + Risk | `apw3/` |
 | tis 15 dec | Machine Learning eller Monte Carlo + Risk? | `apw4/` |
 | t.o.m. 29 dec | Slutprojekt (för certifikat) | `slutprojekt/` |
 
