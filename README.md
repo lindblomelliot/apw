@@ -77,65 +77,26 @@ dras sen om (resampling). Kalmanfiltret räknar ut exakt svar här, så det fick
 Partikelfiltret hamnar nästan exakt på Kalman. Resten av felet är mätbruset, och det går
 inte att få bort hur bra filtret än är.
 
-## Plan: volatilitetsfilter i slutprojektet
+## Volatilitetsfilter i slutprojektet
 
-I slutprojektet ska man bygga en strategi för 15 anonyma tillgångar (A01–A15), och den
-rankas på Sharpe **efter handelskostnader** på en dold period. Volatiliteten spelar roll
-på två sätt:
+Så här tänker jag implementera volatilitetsfiltret i `my_strategy()` i
+`slutprojekt/strategy.py`:
 
-1. `evaluation.py` räknar avkastning som prisförändring × antal enheter. En tillgång
-   som svänger mycket tar alltså över hela portföljen om man håller lika många enheter i
-   allt.
-2. Handelskostnaden är antal handlade enheter × volatiliteten. Det kostar alltså mest att
-   handla när det svänger mycket.
+1. Räkna dagliga prisförändringar för varje tillgång med `diff()`.
+2. Skatta volatiliteten med en rullande standardavvikelse, t.ex. över 20 dagar
+   (`rolling_std(20)`). Det använder bara gammal data, så det tittar inte in i framtiden.
+3. Dela signalen (t.ex. trend från workshop 2) med volatiliteten, så att tillgångar som
+   svänger mycket får mindre position: `position = signal / volatilitet`.
+4. Själva filtret: jämför kort volatilitet (20 dagar) med lång (250 dagar). Om den korta är
+   mer än typ dubbelt så hög sätts positionen till 0, eftersom det då är för oroligt.
 
-### Hur jag tänker använda filtret
-
-**Steg 1: skatta volatiliteten.** Volatiliteten syns inte direkt, man ser bara
-dagsavkastningarna. Det är samma upplägg som partikelfiltret i workshop 3:
-
-- dolt tillstånd: log-volatiliteten, `h_t = μ + φ·(h_{t-1} − μ) + v_t` (samma typ av
-  AR(1)-process som i notebooken)
-- mätning: dagens prisförändring, `r_t = exp(h_t / 2) · ε_t`
-
-Partikelfiltret ger en skattning av volatiliteten för varje dag och tillgång. Den borde reagera
-snabbare än ett rullande fönster och hoppa mindre än standardavvikelsen över 20 dagar.
-Som facit, ungefär som Kalman i workshop 3, jämför jag med en vanlig `rolling_std` och en
-EWMA. Om partikelfiltret inte slår dem på validation kör jag på den enklare.
-
-**Steg 2: storleken på positionerna.** Signalen (t.ex. trend, som funkade bäst i
-workshop 2) delas med den skattade volatiliteten:
-
-```
-position = signal / volatilitet
+```python
+vol_kort = pl.col(a).diff().rolling_std(20)
+vol_lang = pl.col(a).diff().rolling_std(250)
+signal = pl.col(a) / pl.col(a).shift(50) - 1                # enkel trend
+position = (signal / vol_kort).fill_null(0)
+position = pl.when(vol_kort > 2 * vol_lang).then(0).otherwise(position)
 ```
 
-Då tar varje tillgång ungefär lika mycket risk per dag.
-
-**Steg 3: själva filtret.** Jag jämför kortsiktig volatilitet med långsiktig (t.ex. 20
-dagar mot 250). När kvoten är hög, alltså när det är oroligt, skalas positionen ner, och
-över en gräns går den till noll. Det är då det kostar mest att handla och då trenderna
-oftast bryts.
-
-**Steg 4: inte handla för mycket.** Skattningen ändras lite varje dag, och varje litet
-hopp blir en trade som kostar. Därför jämnar jag ut volatiliteten (t.ex. EWMA på
-skattningen) och ändrar bara positionen när den skiljer sig mer än typ 10 % från
-nuvarande.
-
-### Regler att hålla koll på
-
-- Använd bara data fram till dag t. Filtret går framåt i tiden en dag i taget, så det
-  tittar inte in i framtiden, men aldrig `shift(-n)`.
-- Positionen handlas först dag t+2. Kolla `sharpe_1d_lag` i `evaluation.py`, för om den
-  är mycket sämre än `sharpe` hänger strategin på timing den inte har.
-- Kolla `sharpe_ex_slippage` mot `sharpe`. Är skillnaden stor handlar filtret för mycket.
-- Välj få parametrar (fönster, gräns) och välj en hel platå som funkar, inte den bästa
-  enskilda rutan. Det lärde jag mig i workshop 2.
-
-### När det kan gå fel
-
-- Om volatiliteten plötsligt hoppar upp (krasch) ligger filtret efter några dagar, och
-  med två dagars fördröjning hinner man tappa innan positionen minskas.
-- Om det är lugnt länge blir den skattade volatiliteten väldigt låg, och då blir
-  positionerna jättestora. Det behövs ett golv på volatiliteten.
-- Om de bästa trenderna kommer just när det är oroligt kan filtret skära bort vinsten.
+Senare kan man byta den rullande standardavvikelsen mot ett partikelfilter som i
+workshop 3, där volatiliteten är det dolda tillståndet.
