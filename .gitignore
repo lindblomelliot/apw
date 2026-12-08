@@ -3,3 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .DS_Store
+
+# Slutprojektets data får inte ligga i repon (enligt instruktionerna)
+slutprojekt/*.csv
