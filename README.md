@@ -51,52 +51,15 @@ den bästa, och slog ihop trend och pairs.
 
 ## Workshop 3 – Monte Carlo
 
-Grundidén: vill man veta ett väntevärde kan man slumpa massor av gånger och ta
-medelvärdet. Felet krymper som 1/√n, så 100 gånger fler dragningar ger 10 gånger
-mindre fel.
+Slumpa massor av gånger och ta medelvärdet. Testade på tre grejer:
 
-### Vad jag gjorde
-
-**Skatta π** – slumpa 100 000 punkter i en kvadrat och räkna hur många som hamnar
-innanför kvartscirkeln. Fick 3,138, alltså nära men inte exakt.
-
-**Prissätta en köpoption** – simulerade 100 000 slutkurser för en aktie (geometrisk
-brownsk rörelse) och tog medelvärdet av utdelningen. Fick 7,12, och Black–Scholes-formeln
-ger 7,13. Så Monte Carlo landar rätt även när det inte finns en formel att kolla mot.
-
-**Partikelfilter** – ett dolt tillstånd som man bara ser genom brusiga mätningar. 1000
-partiklar gissar var tillståndet är, får vikt efter hur bra de stämmer med mätningen och
-dras sen om (resampling). Kalmanfiltret räknar ut exakt svar här, så det fick vara facit:
-
-| | RMSE |
-|---|---|
-| Partikelfilter mot sant tillstånd | 0,483 |
-| Kalmanfilter mot sant tillstånd | 0,470 |
-| Partikelfilter mot Kalmanfilter | 0,026 |
-
-Partikelfiltret hamnar nästan exakt på Kalman. Resten av felet är mätbruset, och det går
-inte att få bort hur bra filtret än är.
+- **π:** fick 3,138
+- **Köpoption:** fick 7,12, Black–Scholes säger 7,13
+- **Partikelfilter:** nästan samma som Kalmanfiltret (RMSE-skillnad 0,026)
 
 ## Volatilitetsfilter i slutprojektet
 
-Så här tänker jag implementera volatilitetsfiltret i `my_strategy()` i
-`slutprojekt/strategy.py`:
-
-1. Räkna dagliga prisförändringar för varje tillgång med `diff()`.
-2. Skatta volatiliteten med en rullande standardavvikelse, t.ex. över 20 dagar
-   (`rolling_std(20)`). Det använder bara gammal data, så det tittar inte in i framtiden.
-3. Dela signalen (t.ex. trend från workshop 2) med volatiliteten, så att tillgångar som
-   svänger mycket får mindre position: `position = signal / volatilitet`.
-4. Själva filtret: jämför kort volatilitet (20 dagar) med lång (250 dagar). Om den korta är
-   mer än typ dubbelt så hög sätts positionen till 0, eftersom det då är för oroligt.
-
-```python
-vol_kort = pl.col(a).diff().rolling_std(20)
-vol_lang = pl.col(a).diff().rolling_std(250)
-signal = pl.col(a) / pl.col(a).shift(50) - 1                # enkel trend
-position = (signal / vol_kort).fill_null(0)
-position = pl.when(vol_kort > 2 * vol_lang).then(0).otherwise(position)
-```
-
-Senare kan man byta den rullande standardavvikelsen mot ett partikelfilter som i
-workshop 3, där volatiliteten är det dolda tillståndet.
+1. Räkna volatiliteten med `rolling_std(20)` på prisförändringarna.
+2. Dela signalen med volatiliteten, så att vilda tillgångar får mindre position.
+3. Om volatiliteten över 20 dagar är mer än dubbelt så hög som över 250 dagar sätts
+   positionen till 0.
