@@ -1,8 +1,9 @@
-"""Algo trading hackathon: strategy skeleton.
+"""Final project strategy: averaged trend signals, vol filter, correlation adjustment,
+risk parity per asset and portfolio vol targeting. See README.md.
 
-Put this file in the same folder as evaluation.py, train.csv and open_validation.csv, then run:
+Put this file in the same folder as evaluation.py, signals.py, train.csv and open_validation.csv, then run:
 
-    pip install polars numpy matplotlib
+    pip install polars pandas numpy matplotlib
     python strategy.py
 """
 
@@ -16,6 +17,37 @@ import evaluation as ev
 from signals import SIGNALS, vol
 
 DATE = ev.DATE  # "AsOfDate"
+CORR_SHRINK = 0.5  # hur mycket korrelationen dras mot noll (1 = ignorera korrelation)
+RISK_SPAN = 60  # fönster för kovariansen i vol-styrningen
+
+
+def corr_adjust(risk: pd.DataFrame, p: pd.DataFrame, shrink: float = CORR_SHRINK, span: int = 120) -> pd.DataFrame:
+    """Ge mindre vikt åt tillgångar som rör sig ihop: s -> R^-1 s, där R är korrelationen
+    (krympt mot I). Bruttorisken per dag behålls, den fördelas bara om."""
+    z = (p.diff() / vol(p).shift()).clip(-5, 5)
+    corr = z.ewm(span=span, min_periods=40).corr()
+    eye = np.eye(p.shape[1])
+    out = risk.to_numpy().copy()
+    for i, d in enumerate(risk.index):
+        R, s = corr.loc[d].to_numpy(), np.nan_to_num(out[i])
+        if np.isnan(R).any() or not s.any():
+            continue  # för lite historik än: behåll signalen som den är
+        x = np.linalg.solve(shrink * eye + (1 - shrink) * R, s)
+        out[i] = x * np.abs(s).sum() / max(np.abs(x).sum(), 1e-12)
+    return pd.DataFrame(out, index=risk.index, columns=risk.columns)
+
+
+def risk_target(pos: pd.DataFrame, p: pd.DataFrame, span: int = RISK_SPAN) -> pd.DataFrame:
+    """Vol-styrning av hela portföljen: skatta risken sqrt(w' Σ w) varje dag och skala boken
+    mot sin egen typiska (median-)risk, så risken blir jämn över tid."""
+    cov = p.diff().ewm(span=span, min_periods=20).cov()
+    w = pos.fillna(0).to_numpy()
+    risk = pd.Series(
+        [np.sqrt(max(w[i] @ np.nan_to_num(cov.loc[d].to_numpy()) @ w[i], 0)) for i, d in enumerate(pos.index)],
+        index=pos.index,
+    )
+    scale = (risk.expanding(min_periods=20).median() / risk).clip(0.33, 3).fillna(1)
+    return pos.mul(scale, axis=0)
 
 
 def load_prices(path: str) -> pl.DataFrame:
@@ -46,8 +78,14 @@ def my_strategy(prices: pl.DataFrame) -> pl.DataFrame:
     # Mjukt vol-filter: skala ner när kort vol är högre än lång vol (oroliga perioder)
     combined = combined * (vol(p, 250) / vol(p, 20)).clip(upper=1)
 
+    # Mindre vikt åt tillgångar som rör sig ihop
+    combined = corr_adjust(combined, p)
+
     # Enheter = signal / volatilitet, så alla tillgångar tar ungefär lika mycket risk
     positions = (combined / vol(p)).fillna(0.0)
+
+    # Vol-styrning: skala hela portföljen så den totala risken blir jämn över tid
+    positions = risk_target(positions, p).fillna(0.0)
 
     out = positions.reset_index()
     return pl.from_pandas(out).with_columns(pl.col(DATE).cast(pl.Date)).select(DATE, *assets)
