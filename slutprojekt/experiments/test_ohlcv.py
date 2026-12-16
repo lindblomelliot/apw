@@ -1,7 +1,7 @@
 """Testar signaler som använder open/high/low/volume, inte bara close. Bara train.
 1) varje ny signal för sig (med historik, 2016-22 + halvor) och korrelation med nuvarande medelsignal
 2) nuvarande strategi + en ny signal i taget, ett år i taget utan historik (som hemliga datan)
-Kör: python test_ohlcv.py"""
+Kör från slutprojekt/: python -m experiments.test_ohlcv"""
 import warnings
 import numpy as np, pandas as pd, polars as pl
 import evaluation as ev

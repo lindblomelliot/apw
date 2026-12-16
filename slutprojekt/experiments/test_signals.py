@@ -1,4 +1,4 @@
-"""Testar varje signal för sig, medelvärden och ExtraTrees/Ridge walk-forward. Kör: python test_signals.py"""
+"""Testar varje signal för sig, medelvärden och ExtraTrees/Ridge walk-forward. Kör från slutprojekt/: python -m experiments.test_signals"""
 import time
 import numpy as np, pandas as pd, polars as pl, evaluation as ev, signals as S
 from strategy import load_prices

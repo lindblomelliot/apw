@@ -1,6 +1,6 @@
 """Testar vikter och storlek ovanpå signalerna. Bara train, ett år i taget utan historik.
 1) vol-styrning av hela portföljen   2) hänsyn till korrelation mellan tillgångar   3) vikter mellan signalgrupper
-Kör: python test_sizing.py"""
+Kör från slutprojekt/: python -m experiments.test_sizing"""
 import warnings
 import numpy as np, pandas as pd, polars as pl
 import evaluation as ev

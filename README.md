@@ -5,7 +5,7 @@ Mina grejer från Advanced Python Workshops (LINC-STEM, hösten 2026). En mapp p
 - `apw2/` – workshop 2: trading strategies ✅
 - `apw3/` – workshop 3: Monte Carlo ✅
 - `apw4/` – kommer sen
-- `slutprojekt/` – algo trading hackathon (deadline 29 dec)
+- `slutprojekt/` – algo trading hackathon (slutprojekt, se `slutprojekt/README.md`)
 
 ## Workshop 2 – trading strategies
 

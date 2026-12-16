@@ -102,5 +102,3 @@ if __name__ == "__main__":
     val_positions = my_strategy(full).filter(pl.col(DATE) >= val_start)
     print("Open validation:", ev.calc_key_figures(val_positions, full))
 
-    # TODO (optional): save the evaluation dashboard
-    # ev.plot_key_figures(val_positions, full).savefig("dashboard.png")

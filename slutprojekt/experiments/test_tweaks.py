@@ -1,5 +1,5 @@
 """Testar long-bias-vikt, vol-filter och mindre handel ovanpå medelsignalen. Bara train-data.
-Kör: python test_tweaks.py"""
+Kör från slutprojekt/: python -m experiments.test_tweaks"""
 import numpy as np, pandas as pd, polars as pl, evaluation as ev, signals as S
 from strategy import load_prices
 

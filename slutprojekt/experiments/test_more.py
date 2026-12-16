@@ -1,7 +1,7 @@
 """Fler tester ovanpå nuvarande strategy.py. Bara train, ett år i taget utan historik.
 1) trend-hastigheter och vikt snabb/långsam   2) momentum mellan tillgångarna, mer vikt
 3) krympning av korrelationen + long-tilt     4) stresstest (per tillgång, halvår, drawdown)
-Kör: python test_more.py"""
+Kör från slutprojekt/: python -m experiments.test_more"""
 import warnings
 import numpy as np, pandas as pd, polars as pl
 import evaluation as ev

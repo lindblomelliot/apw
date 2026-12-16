@@ -4,6 +4,14 @@
 
 Run: `pip install polars pandas numpy matplotlib`, put `train.csv` and `open_validation.csv` in this folder, then `python strategy.py`. The strategy is `my_strategy()` in `strategy.py`. It uses `signals.py`.
 
+| File | What it is |
+|---|---|
+| `strategy.py` | The strategy (`my_strategy`) |
+| `signals.py` | The 11 signals it averages |
+| `evaluation.py` | The course scoring file, unchanged |
+| `test_no_history.py` | Main test: one year at a time without history |
+| `experiments/` | Everything else we tried. Run from this folder, e.g. `python -m experiments.test_signals` (needs scikit-learn) |
+
 ## Idea
 
 A diversified trend-following strategy with risk-based sizing:
@@ -28,7 +36,7 @@ A diversified trend-following strategy with risk-based sizing:
 | Benchmark (long only, vol-scaled), same test | 0.71 |
 | 2023 validation, no history | 0.17 (benchmark 0.17) |
 
-Things that did **not** help: mean reversion, ML on the signals (ExtraTrees and Ridge, walk-forward), smoothing positions to cut costs (costs are only about 0.05 Sharpe), signals from open/high/low/volume and candle patterns. See `PLAN.md` and the `test_*.py` files.
+Things that did **not** help: mean reversion, ML on the signals (ExtraTrees and Ridge, walk-forward), smoothing positions to cut costs (costs are only about 0.05 Sharpe), signals from open/high/low/volume and candle patterns. See `experiments/` (scripts and our notes in Swedish, `PLAN.md`).
 
 ## When it can fail
 

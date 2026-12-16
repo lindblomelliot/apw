@@ -1,10 +1,10 @@
 """Testar candle-/volymmönster (listan från 16 dec) som dagliga varianter. Bara train.
 Intradagsgrejer (ORB, VWAP, slutet av sessionen) går inte med dagsdata, så de är dagliga proxies.
 Varje mönster ger händelser (+1/-1) som hålls med ewm, så positionen klingar av efter några dagar.
-Kör: python test_patterns.py"""
+Kör från slutprojekt/: python -m experiments.test_patterns"""
 import numpy as np, pandas as pd
 import signals as S
-import test_ohlcv as T
+from experiments import test_ohlcv as T
 
 W = T.W
 f = lambda b: b.astype(float)
